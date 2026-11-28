@@ -8,6 +8,7 @@ import {
   useTransform,
   useVelocity,
 } from 'framer-motion'
+import { useIsDesktop } from '../hooks/useIsDesktop'
 
 const TOP_TRACK = [
   'ALİ BABA KEBAP',
@@ -99,15 +100,68 @@ function KineticTrack({
   )
 }
 
+function MobileCssMarquee({
+  items,
+  direction,
+  outline = false,
+}: {
+  items: string[]
+  direction: 'left' | 'right'
+  outline?: boolean
+}) {
+  return (
+    <div className="overflow-hidden whitespace-nowrap select-none">
+      <div
+        className={`flex w-max items-center ${
+          direction === 'left' ? 'animate-ticker-left' : 'animate-ticker-right'
+        }`}
+      >
+        {[...items, ...items].map((label, idx) => (
+          <div key={`${label}-${idx}`} className="flex items-center">
+            <span
+              className={
+                outline
+                  ? 'text-outline-brass font-display px-6 text-2xl tracking-[0.12em] uppercase'
+                  : 'px-5 text-[11px] font-semibold tracking-[0.28em] uppercase text-brass/90'
+              }
+            >
+              {label}
+            </span>
+            <span
+              className={
+                outline
+                  ? 'h-1.5 w-1.5 rotate-45 border border-brass/65'
+                  : 'h-1.5 w-1.5 rounded-full bg-ember'
+              }
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function VelocityTicker() {
+  const isDesktop = useIsDesktop()
+
   return (
     <div
-      className="relative border-y border-brass/25 bg-gradient-to-b from-maroon-deep/55 via-charcoal-soft to-charcoal-soft py-6 space-y-4"
+      className="relative border-y border-brass/25 bg-gradient-to-b from-maroon-deep/55 via-charcoal-soft to-charcoal-soft py-5 space-y-3 md:py-6 md:space-y-4"
       aria-hidden="true"
     >
-      <KineticTrack items={TOP_TRACK} baseVelocity={-2.1} outline />
-      <div className="brass-hairline w-full opacity-45" />
-      <KineticTrack items={BOTTOM_TRACK} baseVelocity={1.7} />
+      {isDesktop ? (
+        <>
+          <KineticTrack items={TOP_TRACK} baseVelocity={-2.1} outline />
+          <div className="brass-hairline w-full opacity-45" />
+          <KineticTrack items={BOTTOM_TRACK} baseVelocity={1.7} />
+        </>
+      ) : (
+        <>
+          <MobileCssMarquee items={TOP_TRACK} direction="left" outline />
+          <div className="brass-hairline w-full opacity-45" />
+          <MobileCssMarquee items={BOTTOM_TRACK} direction="right" />
+        </>
+      )}
     </div>
   )
 }

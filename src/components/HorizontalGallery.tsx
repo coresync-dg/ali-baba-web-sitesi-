@@ -9,12 +9,15 @@ import {
   useVelocity,
 } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react'
+import { useIsDesktop } from '../hooks/useIsDesktop'
 import { EXHIBITION_FRAMES } from '../data/restaurant'
 
-export function HorizontalGallery() {
+function DesktopExhibition({
+  onSelect,
+}: {
+  onSelect: (index: number) => void
+}) {
   const containerRef = useRef<HTMLDivElement>(null)
-  const mobileTrackRef = useRef<HTMLDivElement>(null)
-  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null)
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -29,6 +32,181 @@ export function HorizontalGallery() {
     damping: 34,
   })
   const skewX = useTransform(smoothVelocity, [-1600, 1600], [-3, 3])
+
+  return (
+    <div ref={containerRef} className="relative h-[300vh]">
+      <div className="sticky top-0 flex h-screen flex-col justify-between overflow-hidden pt-20 pb-8">
+        <div className="mx-auto flex w-full max-w-7xl items-end justify-between px-8">
+          <div>
+            <span className="inline-block text-[11px] font-semibold tracking-[0.34em] uppercase text-brass">
+              GERÇEK MEKAN &amp; LEZZET KARELERİ
+            </span>
+            <h2 className="mt-2 font-display text-4xl font-normal tracking-wide text-parchment lg:text-5xl">
+              SOFRADAN{' '}
+              <em className="font-serif italic text-brass">Gerçek Kareler</em>
+            </h2>
+          </div>
+
+          <div className="flex items-center gap-4 text-xs text-parchment/65">
+            <span className="tracking-[0.22em] uppercase">
+              Aşağı Kaydırarak Gezinin
+            </span>
+            <div className="h-[2px] w-36 overflow-hidden rounded-full bg-white/10">
+              <motion.div
+                style={{ scaleX: scrollYProgress }}
+                className="h-full w-full origin-left bg-gradient-to-r from-maroon via-brass-rich to-brass"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="my-auto py-2">
+          <motion.div
+            style={{ x, skewX }}
+            className="flex w-max items-center gap-7 pl-[max(2rem,calc((100vw-80rem)/2+2rem))] pr-24 will-change-transform"
+          >
+            {EXHIBITION_FRAMES.map((frame, idx) => (
+              <button
+                key={frame.id}
+                type="button"
+                onClick={() => onSelect(idx)}
+                data-cursor="BÜYÜT"
+                className={`group relative shrink-0 overflow-hidden rounded-[26px] border border-brass/30 bg-charcoal-soft text-left shadow-[0_24px_70px_rgba(0,0,0,0.6)] transition-colors hover:border-brass ${
+                  frame.orientation === 'wide'
+                    ? 'h-[375px] w-[490px] lg:h-[405px] lg:w-[540px]'
+                    : 'h-[375px] w-[310px] lg:h-[405px] lg:w-[340px]'
+                }`}
+              >
+                <img
+                  src={frame.src}
+                  alt={frame.title}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0E0A09]/95 via-[#0E0A09]/25 to-transparent" />
+
+                <span className="absolute top-5 left-5 font-display text-3xl tracking-widest text-brass drop-shadow">
+                  {frame.number}
+                </span>
+
+                <span className="absolute top-5 right-5 flex h-10 w-10 items-center justify-center rounded-full border border-brass/45 bg-charcoal/75 text-brass opacity-0 backdrop-blur-md transition-opacity duration-300 group-hover:opacity-100">
+                  <Expand className="h-4 w-4" />
+                </span>
+
+                <div className="absolute right-5 bottom-5 left-5">
+                  <span className="text-[10px] font-semibold tracking-[0.26em] uppercase text-brass">
+                    {frame.category}
+                  </span>
+                  <h3 className="mt-1 font-serif text-2xl font-normal text-parchment">
+                    {frame.title}
+                  </h3>
+                  <p className="mt-1 text-xs text-parchment/70 line-clamp-2">
+                    {frame.caption}
+                  </p>
+                </div>
+              </button>
+            ))}
+          </motion.div>
+        </div>
+
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-8 text-[11px] tracking-[0.24em] uppercase text-parchment/55">
+          <span>Ali Baba Kebap &amp; Restaurant • Isparta</span>
+          <span>Fotoğrafa Tıklayarak Tam Ekran İnceleyin</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function MobileExhibition({
+  onSelect,
+}: {
+  onSelect: (index: number) => void
+}) {
+  const mobileTrackRef = useRef<HTMLDivElement>(null)
+
+  const scrollMobileBy = (dir: number) => {
+    if (!mobileTrackRef.current) return
+    const el = mobileTrackRef.current
+    const step = 301
+    const maxScroll = el.scrollWidth - el.clientWidth
+    const nextLeft = Math.max(0, Math.min(el.scrollLeft + dir * step, maxScroll))
+    el.scrollTo({ left: nextLeft, behavior: 'smooth' })
+  }
+
+  return (
+    <div className="py-16">
+      <div className="px-5">
+        <span className="inline-block text-[10px] font-semibold tracking-[0.3em] uppercase text-brass">
+          GERÇEK MEKAN &amp; LEZZET KARELERİ
+        </span>
+        <div className="mt-2 flex items-end justify-between gap-4">
+          <h2 className="font-display text-3xl font-normal text-parchment">
+            SOFRADAN{' '}
+            <em className="font-serif italic text-brass">Kareler</em>
+          </h2>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => scrollMobileBy(-1)}
+              aria-label="Sola kaydır"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-brass/35 bg-charcoal-soft text-brass"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollMobileBy(1)}
+              aria-label="Sağa kaydır"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-brass/35 bg-charcoal-soft text-brass"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div
+        ref={mobileTrackRef}
+        className="mt-7 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 [scrollbar-width:none]"
+      >
+        {EXHIBITION_FRAMES.map((frame, idx) => (
+          <button
+            key={frame.id}
+            type="button"
+            onClick={() => onSelect(idx)}
+            className="relative h-[360px] w-[285px] shrink-0 snap-center overflow-hidden rounded-[22px] border border-brass/30 bg-charcoal-soft text-left"
+          >
+            <img
+              src={frame.src}
+              alt={frame.title}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0E0A09]/95 via-[#0E0A09]/25 to-transparent" />
+            <span className="absolute top-4 left-4 font-display text-xl text-brass">
+              {frame.number}
+            </span>
+            <div className="absolute right-4 bottom-4 left-4">
+              <span className="text-[9.5px] font-semibold tracking-[0.22em] uppercase text-brass">
+                {frame.category}
+              </span>
+              <h3 className="mt-1 font-serif text-xl text-parchment">
+                {frame.title}
+              </h3>
+            </div>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export function HorizontalGallery() {
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null)
+  const isDesktop = useIsDesktop()
 
   useEffect(() => {
     if (lightboxIdx === null) return
@@ -51,163 +229,13 @@ export function HorizontalGallery() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [lightboxIdx])
 
-  const scrollMobileBy = (dir: number) => {
-    if (!mobileTrackRef.current) return
-    const el = mobileTrackRef.current
-    const step = 301
-    const maxScroll = el.scrollWidth - el.clientWidth
-    const nextLeft = Math.max(0, Math.min(el.scrollLeft + dir * step, maxScroll))
-    el.scrollTo({ left: nextLeft, behavior: 'smooth' })
-  }
-
   return (
     <section id="galeri" className="relative bg-charcoal text-parchment">
-      {/* Desktop Sticky Horizontal Exhibition (NO overflow-hidden on containerRef!) */}
-      <div ref={containerRef} className="relative hidden md:block h-[300vh]">
-        <div className="sticky top-0 flex h-screen flex-col justify-between overflow-hidden pt-20 pb-8">
-          <div className="mx-auto flex w-full max-w-7xl items-end justify-between px-8">
-            <div>
-              <span className="inline-block text-[11px] font-semibold tracking-[0.34em] uppercase text-brass">
-                GERÇEK MEKAN &amp; LEZZET KARELERİ
-              </span>
-              <h2 className="mt-2 font-display text-4xl font-normal tracking-wide text-parchment lg:text-5xl">
-                SOFRADAN{' '}
-                <em className="font-serif italic text-brass">Gerçek Kareler</em>
-              </h2>
-            </div>
-
-            <div className="flex items-center gap-4 text-xs text-parchment/65">
-              <span className="tracking-[0.22em] uppercase">
-                Aşağı Kaydırarak Gezinin
-              </span>
-              <div className="h-[2px] w-36 overflow-hidden rounded-full bg-white/10">
-                <motion.div
-                  style={{ scaleX: scrollYProgress }}
-                  className="h-full w-full origin-left bg-gradient-to-r from-maroon via-brass-rich to-brass"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="my-auto py-2">
-            <motion.div
-              style={{ x, skewX }}
-              className="flex w-max items-center gap-7 pl-[max(2rem,calc((100vw-80rem)/2+2rem))] pr-24 will-change-transform"
-            >
-              {EXHIBITION_FRAMES.map((frame, idx) => (
-                <button
-                  key={frame.id}
-                  type="button"
-                  onClick={() => setLightboxIdx(idx)}
-                  data-cursor="BÜYÜT"
-                  className={`group relative shrink-0 overflow-hidden rounded-[26px] border border-brass/30 bg-charcoal-soft text-left shadow-[0_24px_70px_rgba(0,0,0,0.6)] transition-colors hover:border-brass ${
-                    frame.orientation === 'wide'
-                      ? 'h-[375px] w-[490px] lg:h-[405px] lg:w-[540px]'
-                      : 'h-[375px] w-[310px] lg:h-[405px] lg:w-[340px]'
-                  }`}
-                >
-                  <img
-                    src={frame.src}
-                    alt={frame.title}
-                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0E0A09]/95 via-[#0E0A09]/25 to-transparent" />
-
-                  <span className="absolute top-5 left-5 font-display text-3xl tracking-widest text-brass drop-shadow">
-                    {frame.number}
-                  </span>
-
-                  <span className="absolute top-5 right-5 flex h-10 w-10 items-center justify-center rounded-full border border-brass/45 bg-charcoal/75 text-brass opacity-0 backdrop-blur-md transition-opacity duration-300 group-hover:opacity-100">
-                    <Expand className="h-4 w-4" />
-                  </span>
-
-                  <div className="absolute right-5 bottom-5 left-5">
-                    <span className="text-[10px] font-semibold tracking-[0.26em] uppercase text-brass">
-                      {frame.category}
-                    </span>
-                    <h3 className="mt-1 font-serif text-2xl font-normal text-parchment">
-                      {frame.title}
-                    </h3>
-                    <p className="mt-1 text-xs text-parchment/70 line-clamp-2">
-                      {frame.caption}
-                    </p>
-                  </div>
-                </button>
-              ))}
-            </motion.div>
-          </div>
-
-          <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-8 text-[11px] tracking-[0.24em] uppercase text-parchment/55">
-            <span>Ali Baba Kebap &amp; Restaurant • Isparta</span>
-            <span>Fotoğrafa Tıklayarak Tam Ekran İnceleyin</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Mobile Touch-Swipeable Strip */}
-      <div className="py-20 md:hidden">
-        <div className="px-5">
-          <span className="inline-block text-[10px] font-semibold tracking-[0.3em] uppercase text-brass">
-            GERÇEK MEKAN &amp; LEZZET KARELERİ
-          </span>
-          <div className="mt-2 flex items-end justify-between gap-4">
-            <h2 className="font-display text-3xl font-normal text-parchment">
-              SOFRADAN{' '}
-              <em className="font-serif italic text-brass">Kareler</em>
-            </h2>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => scrollMobileBy(-1)}
-                aria-label="Sola kaydır"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-brass/35 bg-charcoal-soft text-brass"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollMobileBy(1)}
-                aria-label="Sağa kaydır"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-brass/35 bg-charcoal-soft text-brass"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div
-          ref={mobileTrackRef}
-          className="mt-7 flex snap-x snap-proximity gap-4 overflow-x-auto px-5 pb-4 [scrollbar-width:none]"
-        >
-          {EXHIBITION_FRAMES.map((frame, idx) => (
-            <button
-              key={frame.id}
-              type="button"
-              onClick={() => setLightboxIdx(idx)}
-              className="relative h-[380px] w-[285px] shrink-0 snap-center overflow-hidden rounded-[22px] border border-brass/30 bg-charcoal-soft text-left"
-            >
-              <img
-                src={frame.src}
-                alt={frame.title}
-                className="h-full w-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0E0A09]/95 via-[#0E0A09]/25 to-transparent" />
-              <span className="absolute top-4 left-4 font-display text-xl text-brass">
-                {frame.number}
-              </span>
-              <div className="absolute right-4 bottom-4 left-4">
-                <span className="text-[9.5px] font-semibold tracking-[0.22em] uppercase text-brass">
-                  {frame.category}
-                </span>
-                <h3 className="mt-1 font-serif text-xl text-parchment">
-                  {frame.title}
-                </h3>
-              </div>
-            </button>
-          ))}
-        </div>
-      </div>
+      {isDesktop ? (
+        <DesktopExhibition onSelect={setLightboxIdx} />
+      ) : (
+        <MobileExhibition onSelect={setLightboxIdx} />
+      )}
 
       {/* Portaled Cinema Lightbox */}
       {typeof document !== 'undefined' &&

@@ -15,8 +15,9 @@ export function Preloader() {
       return
     }
 
+    const isMobile = window.innerWidth < 768
     const start = performance.now()
-    const countDuration = 850
+    const countDuration = isMobile ? 420 : 850
     let rafId = 0
 
     const tick = (now: number) => {
@@ -31,7 +32,10 @@ export function Preloader() {
     }
 
     rafId = requestAnimationFrame(tick)
-    const doneTimer = window.setTimeout(() => setPhase('done'), 1620)
+    const doneTimer = window.setTimeout(
+      () => setPhase('done'),
+      isMobile ? 900 : 1620,
+    )
 
     return () => {
       cancelAnimationFrame(rafId)

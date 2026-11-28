@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { Check, Plus, Search, ShoppingBag, Sparkles } from 'lucide-react'
 import { useCart } from '../context/CartContext'
+import { useIsDesktop } from '../hooks/useIsDesktop'
 import {
   MENU_CATEGORIES,
   MENU_ITEMS,
@@ -32,20 +33,15 @@ function MenuCard({ item }: { item: MenuItem }) {
   }
 
   return (
-    <motion.article
-      layout
-      initial={{ opacity: 0, y: 20, scale: 0.97 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.95 }}
-      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      className="group flex flex-col overflow-hidden rounded-[22px] border border-ink/10 bg-white shadow-[0_12px_38px_rgba(24,17,15,0.06)] transition-all duration-300 hover:-translate-y-1 hover:border-maroon/40 hover:shadow-[0_22px_55px_rgba(74,29,25,0.14)]"
-    >
+    <article className="group flex flex-col overflow-hidden rounded-[22px] border border-ink/10 bg-white shadow-[0_12px_38px_rgba(24,17,15,0.06)] transition-all duration-300 md:hover:-translate-y-1 hover:border-maroon/40 hover:shadow-[0_22px_55px_rgba(74,29,25,0.14)]">
       {/* Real Menum.co Product Photo */}
       <div className="relative aspect-[16/11] overflow-hidden bg-charcoal-soft">
         <img
           src={item.image}
           alt={item.name}
-          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover transition-transform duration-700 ease-out md:group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0E0A09]/75 via-transparent to-transparent" />
 
@@ -134,7 +130,7 @@ function MenuCard({ item }: { item: MenuItem }) {
           </button>
         </div>
       </div>
-    </motion.article>
+    </article>
   )
 }
 
@@ -143,6 +139,7 @@ export function MenuExperience() {
     useState<MenuCategoryId>('ALİ BABA SPECİAL')
   const [searchQuery, setSearchQuery] = useState('')
   const { totalCount, subtotal, setDrawerOpen } = useCart()
+  const isDesktop = useIsDesktop()
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLocaleLowerCase('tr-TR')
@@ -161,7 +158,7 @@ export function MenuExperience() {
   return (
     <section
       id="menu"
-      className="relative bg-parchment py-24 text-ink sm:py-32"
+      className="relative bg-parchment py-20 text-ink sm:py-32"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         {/* Heading + Search + Live Cart Summary Pill */}
@@ -234,10 +231,14 @@ export function MenuExperience() {
                 type="button"
                 onClick={() => setActiveCategory(category)}
                 className={`relative rounded-xl px-3.5 py-2 text-[11px] font-semibold tracking-wider uppercase transition-colors ${
-                  active ? 'text-brass' : 'text-taupe hover:text-ink'
+                  active
+                    ? isDesktop
+                      ? 'text-brass'
+                      : 'bg-maroon text-brass shadow-sm'
+                    : 'text-taupe hover:text-ink'
                 }`}
               >
-                {active && (
+                {isDesktop && active && (
                   <motion.span
                     layoutId="activeMenuCategory"
                     transition={{
@@ -254,7 +255,7 @@ export function MenuExperience() {
           })}
         </div>
 
-        {/* Menu Grid */}
+        {/* Menu Grid — no FLIP layout/popLayout so cards never overlap or warp on scroll */}
         {filteredItems.length === 0 ? (
           <div className="mt-12 rounded-2xl border border-ink/10 bg-white p-10 text-center">
             <p className="font-serif text-2xl text-ink">
@@ -273,14 +274,15 @@ export function MenuExperience() {
           </div>
         ) : (
           <motion.div
-            layout
+            key={activeCategory}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
           >
-            <AnimatePresence mode="popLayout">
-              {filteredItems.map((item) => (
-                <MenuCard key={item.id} item={item} />
-              ))}
-            </AnimatePresence>
+            {filteredItems.map((item) => (
+              <MenuCard key={item.id} item={item} />
+            ))}
           </motion.div>
         )}
       </div>

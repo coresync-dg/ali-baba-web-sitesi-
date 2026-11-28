@@ -1,5 +1,6 @@
 import { type ReactNode, useRef } from 'react'
 import { motion, useMotionValue, useSpring } from 'framer-motion'
+import { useIsFinePointerDesktop } from '../hooks/useIsDesktop'
 
 interface MagneticButtonProps {
   children: ReactNode
@@ -7,7 +8,7 @@ interface MagneticButtonProps {
   strength?: number
 }
 
-export function MagneticButton({
+function DesktopMagneticButton({
   children,
   className = '',
   strength = 0.28,
@@ -41,5 +42,23 @@ export function MagneticButton({
     >
       {children}
     </motion.div>
+  )
+}
+
+export function MagneticButton({
+  children,
+  className = '',
+  strength = 0.28,
+}: MagneticButtonProps) {
+  const isFineDesktop = useIsFinePointerDesktop()
+
+  if (!isFineDesktop) {
+    return <div className={`inline-block ${className}`}>{children}</div>
+  }
+
+  return (
+    <DesktopMagneticButton className={className} strength={strength}>
+      {children}
+    </DesktopMagneticButton>
   )
 }

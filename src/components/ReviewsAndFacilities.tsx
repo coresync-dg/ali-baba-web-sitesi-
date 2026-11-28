@@ -52,7 +52,7 @@ export function ReviewsAndFacilities() {
                 key={item.number}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-40px' }}
+                viewport={{ once: true, amount: 'some' }}
                 transition={{ duration: 0.55, delay: idx * 0.06 }}
                 className="rounded-2xl border border-ink/10 bg-parchment p-6 shadow-sm transition-colors hover:border-maroon/40"
               >

@@ -220,6 +220,8 @@ export function ReservationConcierge() {
               <img
                 src="./images/maps/exterior-evening.jpg"
                 alt="Ali Baba Kebap Tantuni Çünür akşam dış görünüm"
+                loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-charcoal via-charcoal/40 to-transparent" />
@@ -290,7 +292,7 @@ export function ReservationConcierge() {
               <svg
                 viewBox="0 0 400 220"
                 preserveAspectRatio="none"
-                className="pointer-events-none absolute inset-0 h-full w-full opacity-40 transition-transform duration-700 group-hover:scale-105"
+                className="pointer-events-none absolute inset-0 h-full w-full opacity-40 transition-transform duration-700 md:group-hover:scale-105"
                 aria-hidden="true"
               >
                 <defs>

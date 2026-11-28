@@ -8,6 +8,7 @@ import {
   useTransform,
 } from 'framer-motion'
 import { ChevronLeft, ChevronRight, ExternalLink, Instagram, X } from 'lucide-react'
+import { useIsFinePointerDesktop } from '../hooks/useIsDesktop'
 import {
   INSTAGRAM_POSTS,
   RESTAURANT_INFO,
@@ -62,7 +63,7 @@ function TiltInstaCard({
       onMouseLeave={onLeave}
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-40px' }}
+      viewport={{ once: true, amount: 'some' }}
       transition={{ duration: 0.6, delay: index * 0.05 }}
       style={{ rotateX, rotateY, transformPerspective: 900 }}
       data-cursor="INSTAGRAM"
@@ -81,6 +82,8 @@ function TiltInstaCard({
         <img
           src={post.src}
           alt={post.title}
+          loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
       </div>
@@ -104,8 +107,57 @@ function TiltInstaCard({
   )
 }
 
+function FlatInstaCard({
+  post,
+  onOpen,
+  index,
+}: {
+  post: InstagramPost
+  onOpen: () => void
+  index: number
+}) {
+  return (
+    <motion.button
+      type="button"
+      onClick={onOpen}
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 'some' }}
+      transition={{ duration: 0.45, delay: Math.min(index * 0.04, 0.16) }}
+      className="group relative overflow-hidden rounded-[22px] border border-brass/25 bg-charcoal-soft text-left shadow-[0_14px_38px_rgba(0,0,0,0.4)]"
+    >
+      <div className="aspect-[4/3] overflow-hidden sm:aspect-square">
+        <img
+          src={post.src}
+          alt={post.title}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover md:transition-transform md:duration-700 md:group-hover:scale-105"
+        />
+      </div>
+
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0E0A09]/95 via-[#0E0A09]/20 to-transparent" />
+
+      <span className="absolute top-3.5 left-3.5 rounded-full border border-brass/40 bg-charcoal/80 px-2.5 py-1 text-[9px] font-semibold tracking-[0.2em] uppercase text-brass">
+        {post.tag}
+      </span>
+
+      <div className="absolute right-4 bottom-4 left-4">
+        <p className="text-[10px] text-brass/80">{post.date}</p>
+        <h3 className="mt-0.5 font-serif text-xl font-normal text-parchment">
+          {post.title}
+        </h3>
+        <p className="mt-1 text-[11px] text-parchment/70 line-clamp-2">
+          {post.caption}
+        </p>
+      </div>
+    </motion.button>
+  )
+}
+
 export function InstagramWall() {
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null)
+  const isFineDesktop = useIsFinePointerDesktop()
 
   useEffect(() => {
     if (selectedIdx === null) return
@@ -131,7 +183,7 @@ export function InstagramWall() {
   return (
     <section
       id="instagram"
-      className="relative overflow-hidden bg-gradient-to-b from-charcoal via-maroon-deep/45 to-charcoal py-24 text-parchment sm:py-32"
+      className="relative overflow-hidden bg-gradient-to-b from-charcoal via-maroon-deep/45 to-charcoal py-20 text-parchment sm:py-32"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         {/* Real Instagram Header Banner */}
@@ -141,6 +193,8 @@ export function InstagramWall() {
               <img
                 src={RESTAURANT_INFO.logoSrc}
                 alt="Ali Baba Kebap Instagram profil fotoğrafı"
+                loading="lazy"
+                decoding="async"
                 className="h-full w-full rounded-full border-2 border-charcoal object-cover"
               />
             </div>
@@ -180,14 +234,23 @@ export function InstagramWall() {
 
         {/* 8 Real Instagram Post Thumbnails */}
         <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {INSTAGRAM_POSTS.map((post, idx) => (
-            <TiltInstaCard
-              key={post.id}
-              post={post}
-              index={idx}
-              onOpen={() => setSelectedIdx(idx)}
-            />
-          ))}
+          {INSTAGRAM_POSTS.map((post, idx) =>
+            isFineDesktop ? (
+              <TiltInstaCard
+                key={post.id}
+                post={post}
+                index={idx}
+                onOpen={() => setSelectedIdx(idx)}
+              />
+            ) : (
+              <FlatInstaCard
+                key={post.id}
+                post={post}
+                index={idx}
+                onOpen={() => setSelectedIdx(idx)}
+              />
+            ),
+          )}
         </div>
       </div>
 

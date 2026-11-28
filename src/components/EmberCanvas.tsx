@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useIsFinePointerDesktop } from '../hooks/useIsDesktop'
 
 interface Spark {
   x: number
@@ -13,8 +14,11 @@ interface Spark {
 
 export function EmberCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const isFineDesktop = useIsFinePointerDesktop()
 
   useEffect(() => {
+    if (!isFineDesktop) return
+
     const prefersReduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
     ).matches
@@ -28,7 +32,7 @@ export function EmberCanvas() {
     let width = (canvas.width = window.innerWidth)
     let height = (canvas.height = window.innerHeight)
 
-    const count = width < 768 ? 16 : 32
+    const count = 32
     const sparks: Spark[] = Array.from({ length: count }, (_, i) => ({
       x: Math.random() * width,
       y: Math.random() * height,
@@ -108,7 +112,9 @@ export function EmberCanvas() {
       window.removeEventListener('resize', onResize)
       window.removeEventListener('mousemove', onMouseMove)
     }
-  }, [])
+  }, [isFineDesktop])
+
+  if (!isFineDesktop) return null
 
   return (
     <canvas
